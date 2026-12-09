@@ -17,6 +17,7 @@
   button { border: 0; background: #171717; color: #fff; border-radius: 999px; padding: 12px 22px;
            font-size: 14px; font-weight: 700; cursor: pointer; }
   .err { color: #B00020; }
+  .ok { color: #0B7A3E; }
 </style>
 </head>
 <body>
@@ -25,6 +26,7 @@
   <h1 id="title">Обработка ответа…</h1>
   <p id="hint">Скопируйте строку ниже и вставьте её в терминал, где запущен <b>auth.py --manual</b>.</p>
   <code id="out">—</code>
+  <button id="send" style="display:none">Передать код в приложение</button>
   <button onclick="navigator.clipboard.writeText(document.getElementById('out').innerText)">Скопировать</button>
 </div>
 <script>
@@ -32,6 +34,7 @@
   const out = document.getElementById('out');
   const title = document.getElementById('title');
   const hint = document.getElementById('hint');
+  const send = document.getElementById('send');
   if (q.has('error')) {
     title.textContent = 'Ошибка авторизации';
     title.className = 'err';
@@ -39,7 +42,16 @@
     out.textContent = location.href;
   } else if (q.has('code')) {
     title.textContent = 'Код получен';
+    title.className = 'ok';
     out.textContent = location.href;
+    const bridge = 'http://127.0.0.1:8765/oauth?' + new URLSearchParams({
+      code: q.get('code') || '',
+      state: q.get('state') || ''
+    }).toString();
+    send.style.display = 'inline-block';
+    send.onclick = () => { location.href = bridge; };
+    hint.textContent = 'Передаю код в приложение Skidon AI Publisher…';
+    setTimeout(() => { location.href = bridge; }, 1500);
   } else {
     title.textContent = 'Нет параметра code';
     out.textContent = location.href;
